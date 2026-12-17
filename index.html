@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabor em Cena | Cardápio cinematográfico AVORA (demonstração)</title>
+<meta name="description" content="Modelo AVORA de site cardápio para restaurante: cada prato ganha uma cena em tela cheia. Demonstração fictícia.">
+<link rel="preload" as="image" href="img/file.jpg">
+<style>
+@font-face{font-family:'Anton';src:url('Anton.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Montserrat';src:url('Montserrat-ExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#fff7ea;--muted:rgba(255,247,234,.82);--orange:#ff7a1a;--green:#25d366}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{font-family:'Montserrat',system-ui,sans-serif;background:#070403;color:var(--ink);overflow-x:hidden}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--orange),#ffc21a);z-index:80}
+header{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);pointer-events:none}
+.logo{font-family:'Anton';letter-spacing:.08em;font-size:1.2rem;text-shadow:0 2px 18px #000}
+.logo span{color:var(--orange)}
+.badge{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 10px;color:var(--muted);background:rgba(0,0,0,.35)}
+.scene{min-height:100svh;position:relative;overflow:hidden;display:flex;align-items:flex-end;scroll-snap-align:start;isolation:isolate}
+.scene .bg{position:absolute;inset:-12% 0;background-size:cover;background-position:center;transform:scale(1.12);will-change:transform;z-index:-2}
+.scene::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,transparent 34%,transparent 46%,rgba(0,0,0,.88) 100%)}
+.content{width:min(1100px,100%);margin:0 auto;padding:0 22px 112px}
+.kicker{color:#ffb26b;letter-spacing:.28em;text-transform:uppercase;font-size:.72rem;margin-bottom:12px;text-shadow:0 2px 14px #000}
+h1,h2{font-family:'Anton';text-transform:uppercase;line-height:.92;letter-spacing:.01em;text-shadow:0 6px 34px rgba(0,0,0,.9)}
+h1{font-size:clamp(3.4rem,15vw,9.5rem)}
+h2{font-size:clamp(3rem,13vw,8rem)}
+h1 em,h2 em{font-style:normal;color:var(--orange)}
+.desc{margin-top:16px;max-width:560px;font-size:clamp(1rem,2.6vw,1.25rem);line-height:1.45;color:var(--muted);text-shadow:0 2px 16px #000}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:26px}
+.price{font-family:'Anton';font-size:clamp(2rem,7vw,3.4rem);color:#ffc21a;text-shadow:0 4px 24px #000}
+.price small{display:block;font-family:'Montserrat';font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#062b16;text-decoration:none;font-weight:800;padding:16px 24px;border-radius:999px;font-size:1rem;box-shadow:0 14px 38px rgba(37,211,102,.35);transition:transform .2s}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn.ghost{background:rgba(0,0,0,.45);color:var(--ink);border:1px solid rgba(255,255,255,.5);box-shadow:none}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tags span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);padding:7px 11px;border-radius:999px}
+.scrollhint{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);animation:bob 1.8s ease-in-out infinite;z-index:2}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.final{min-height:100svh;background:radial-gradient(900px 600px at 80% 10%,rgba(255,122,26,.28),transparent 60%),#0a0503;display:flex;align-items:center;scroll-snap-align:start;padding:110px 22px}
+.final .content{padding-bottom:40px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:34px}
+.step{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);border-radius:20px;padding:22px}
+.step b{font-family:'Anton';font-size:2rem;color:var(--orange);display:block;margin-bottom:8px}
+.step p{color:var(--muted);line-height:1.5;font-weight:400}
+footer{padding:28px 22px 120px;text-align:center;color:rgba(255,247,234,.55);font-size:.8rem;line-height:1.6;background:#0a0503}
+.fixed{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}.reveal{opacity:1;transform:none;transition:none}.scrollhint{animation:none}.scene .bg{transform:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header><div class="logo">SABOR <span>EM CENA</span></div><div class="badge">Demonstração fictícia AVORA</div></header>
+
+<section class="scene">
+  <div class="bg" style="background-image:url('img/file.jpg')"></div>
+  <div class="content reveal">
+    <p class="kicker">Cardápio cinematográfico</p>
+    <h1>Cada prato<br>ganha uma <em>cena</em></h1>
+    <p class="desc">Role devagar. O cliente não lê uma lista: ele sente fome, escolhe o prato e pede no WhatsApp.</p>
+    <div class="row"><a class="btn" href="#cena-1">Ver os pratos ↓</a></div>
+  </div>
+  <div class="scrollhint">Role</div>
+</section>
+
+<section class="scene" id="cena-1">
+  <div class="bg" style="background-image:url('img/file.jpg')"></div>
+  <div class="content reveal">
+    <p class="kicker">Cena 01 · Da brasa</p>
+    <h2>Filé na <em>brasa</em></h2>
+    <p class="desc">Selado por fora, rosado por dentro, molho brilhando e vapor subindo na tela do cliente.</p>
+    <div class="tags"><span>Serve 2</span><span>Ponto da casa</span><span>Mais pedido</span></div>
+    <div class="row"><div class="price">R$ 89<small>valor ilustrativo</small></div>
+    <a class="btn" href="https://wa.me/5512997868121?text=Quero%20pedir%20o%20Fil%C3%A9%20na%20Brasa" target="_blank" rel="noopener">Pedir este prato</a></div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="bg" style="background-image:url('img/salmao.jpg')"></div>
+  <div class="content reveal">
+    <p class="kicker">Cena 02 · Do mar</p>
+    <h2>Salmão <em>dourado</em></h2>
+    <p class="desc">Pele crocante, lascas suculentas e manteiga de ervas derretendo diante dos olhos.</p>
+    <div class="tags"><span>Leve</span><span>Ervas frescas</span><span>Limão siciliano</span></div>
+    <div class="row"><div class="price">R$ 79<small>valor ilustrativo</small></div>
+    <a class="btn" href="https://wa.me/5512997868121?text=Quero%20pedir%20o%20Salm%C3%A3o%20Dourado" target="_blank" rel="noopener">Pedir este prato</a></div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="bg" style="background-image:url('img/massa.jpg')"></div>
+  <div class="content reveal">
+    <p class="kicker">Cena 03 · Massa fresca</p>
+    <h2>Massa que <em>abraça</em></h2>
+    <p class="desc">O garfo levanta, o molho acompanha, o parmesão cai. Essa cena vende antes do preço.</p>
+    <div class="tags"><span>Feita na casa</span><span>Molho cremoso</span><span>Parmesão</span></div>
+    <div class="row"><div class="price">R$ 64<small>valor ilustrativo</small></div>
+    <a class="btn" href="https://wa.me/5512997868121?text=Quero%20pedir%20a%20Massa%20Fresca" target="_blank" rel="noopener">Pedir este prato</a></div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="bg" style="background-image:url('img/sobremesa.jpg')"></div>
+  <div class="content reveal">
+    <p class="kicker">Cena 04 · Final feliz</p>
+    <h2>Chocolate <em>derretendo</em></h2>
+    <p class="desc">O centro escorre, o sorvete derrete junto. O cliente já decidiu antes de chegar ao fim.</p>
+    <div class="tags"><span>Petit gâteau</span><span>Sorvete de baunilha</span><span>Para fechar</span></div>
+    <div class="row"><div class="price">R$ 34<small>valor ilustrativo</small></div>
+    <a class="btn" href="https://wa.me/5512997868121?text=Quero%20pedir%20o%20Petit%20G%C3%A2teau" target="_blank" rel="noopener">Pedir este prato</a></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="content reveal">
+    <p class="kicker">Para o dono do restaurante</p>
+    <h2>Imagina seus pratos <em>assim?</em></h2>
+    <p class="desc">Com suas fotos, seu cardápio, seus preços e seu WhatsApp. Quem pesquisa no Google encontra você, sente fome e chama direto.</p>
+    <div class="steps">
+      <div class="step"><b>01</b><p>Escolhemos os pratos que mais vendem e fotografamos em cena cheia.</p></div>
+      <div class="step"><b>02</b><p>Montamos o cardápio cinematográfico rápido no celular, prato por prato.</p></div>
+      <div class="step"><b>03</b><p>Cada botão abre seu WhatsApp já com o nome do prato escrito.</p></div>
+    </div>
+    <div class="row"><a class="btn" href="https://wa.me/5512997868121?text=Quero%20um%20card%C3%A1pio%20cinematogr%C3%A1fico%20para%20meu%20restaurante" target="_blank" rel="noopener">Quero para meu restaurante</a></div>
+  </div>
+</section>
+
+<footer>Demonstração fictícia AVORA. Restaurante, pratos e preços ilustrativos, imagens geradas para demonstração.<br>Na versão do cliente entram nome, fotos reais, cardápio, preços, endereço, horário e WhatsApp do restaurante.</footer>
+<a class="btn fixed" href="https://wa.me/5512997868121?text=Quero%20pedir" target="_blank" rel="noopener">Pedir no WhatsApp</a>
+
+<script>
+const scenes=[...document.querySelectorAll('.scene')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.25});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+let ticking=false;
+function update(){
+  const h=document.documentElement;
+  document.getElementById('progress').style.width=(h.scrollTop/(h.scrollHeight-innerHeight)*100)+'%';
+  scenes.forEach(s=>{
+    const r=s.getBoundingClientRect(),bg=s.querySelector('.bg');
+    const p=Math.max(-1,Math.min(1,(r.top)/innerHeight));
+    bg.style.transform=`translateY(${p*46}px) scale(${1.12+Math.abs(p)*.05})`;
+  });
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true}},{passive:true});
+update();
+</script>
+</body>
+</html>
